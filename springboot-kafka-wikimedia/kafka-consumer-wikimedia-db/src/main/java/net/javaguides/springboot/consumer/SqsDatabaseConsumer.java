@@ -1,22 +1,31 @@
 package net.javaguides.springboot.consumer;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.awspring.cloud.sqs.annotation.SqsListener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javaguides.springboot.dto.WikimediaEvent;
 import net.javaguides.springboot.entity.WikimediaData;
 import net.javaguides.springboot.repository.WikimediaDataRepository;
-import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class KafkaDatabaseConsumer {
+public class SqsDatabaseConsumer {
 
     private final WikimediaDataRepository dataRepository;
+    private final ObjectMapper objectMapper;
 
-    @KafkaListener(topics = "${spring.kafka.topic.name}", groupId = "${spring.kafka.consumer.group-id}")
-    public void consume(WikimediaEvent event) {
+    /**
+     * SQS delivers the raw message body, so it has to be deserialized manually.
+     * A failing message is not acknowledged and stays in the queue for a later retry.
+     */
+    @SqsListener("${app.sqs.queue-name}")
+    public void consume(String messageBody) {
+        WikimediaEvent event = deserialize(messageBody);
+
         log.info("Event received: '{}'", event);
 
         WikimediaData wikimediaData = WikimediaData.builder()
@@ -43,5 +52,13 @@ public class KafkaDatabaseConsumer {
                 .build();
 
         dataRepository.save(wikimediaData);
+    }
+
+    private WikimediaEvent deserialize(String messageBody) {
+        try {
+            return objectMapper.readValue(messageBody, WikimediaEvent.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("Malformed SQS message body: " + messageBody, e);
+        }
     }
 }

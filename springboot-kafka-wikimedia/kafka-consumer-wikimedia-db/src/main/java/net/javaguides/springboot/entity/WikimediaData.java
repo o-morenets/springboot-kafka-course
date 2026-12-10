@@ -28,10 +28,10 @@ public class WikimediaData {
     private int namespace;
     private String title;
 
-    @Column(length = 2000)
+    @Column(name = "title_url", columnDefinition = "TEXT")
     private String title_url;
 
-    @Column(name = "user_comment", length= 5000)
+    @Column(name = "user_comment", columnDefinition = "TEXT")
     private String comment;
 
     @Column(name = "event_timestamp")
@@ -51,6 +51,6 @@ public class WikimediaData {
     private String server_script_path;
     private String wiki;
 
-    @Column(length = 5000)
+    @Column(name = "parsedcomment", columnDefinition = "TEXT")
     private String parsedcomment;
 }

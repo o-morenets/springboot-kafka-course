@@ -2,7 +2,7 @@ package net.javaguides.springboot.stream;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.javaguides.springboot.publisher.KafkaPublisher;
+import net.javaguides.springboot.publisher.SqsPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.Disposable;
@@ -13,12 +13,12 @@ import reactor.core.Disposable;
 public class WikimediaStreamConsumer {
 
     private final WebClient webClient;
-    private final KafkaPublisher producer;
+    private final SqsPublisher producer;
     
     private Disposable subscription;
 
     /**
-     * Consume messages from WebClient and publish them via WikimediaProducer
+     * Consume messages from WebClient and publish them to SQS
      */
     public void consumeStreamAndPublish() {
         if (subscription != null && !subscription.isDisposed()) {

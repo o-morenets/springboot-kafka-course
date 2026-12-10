@@ -2,10 +2,16 @@ server:
   port: 8081
 
 spring:
-  kafka:
-    producer:
-      bootstrap-servers: localhost:9092
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-    topic:
-      name: wikimedia_stream
+  cloud:
+    aws:
+      # LocalStack edge port
+      endpoint: http://localhost:4566
+      region:
+        static: us-east-1
+      credentials:
+        access-key: test
+        secret-key: test
+
+app:
+  sqs:
+    queue-name: my-q

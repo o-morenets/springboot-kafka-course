@@ -9,6 +9,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class SpringBootProducerApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(SpringBootProducerApplication.class);
+        SpringApplication.run(SpringBootProducerApplication.class, args);
     }
 }
